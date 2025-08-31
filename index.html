@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Gemini Chatbot</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f4f4f9; }
+    #chatbox { width: 60%; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0px 0px 10px gray; min-height: 300px; }
+    .message { margin: 10px; padding: 10px; border-radius: 8px; }
+    .user { background: #d1e7dd; text-align: right; }
+    .bot { background: #f8d7da; text-align: left; }
+    input { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h2>🤖 Gemini Chatbot</h2>
+  <div id="chatbox"></div>
+  <input type="text" id="userInput" placeholder="Type a message..." style="width:60%; padding:10px;">
+  <button onclick="sendMessage()">Send</button>
+
+  <script>
+    async function sendMessage() {
+      let userInput = document.getElementById("userInput").value;
+      if (!userInput) return;
+
+      // Show user message
+      let chatbox = document.getElementById("chatbox");
+      chatbox.innerHTML += `<div class="message user">${userInput}</div>`;
+
+      // Send to Flask backend
+      let response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: userInput })
+      });
+
+      let data = await response.json();
+      chatbox.innerHTML += `<div class="message bot">${data.reply}</div>`;
+      document.getElementById("userInput").value = "";
+      chatbox.scrollTop = chatbox.scrollHeight; // auto-scroll
+    }
+  </script>
+</body>
+</html>
